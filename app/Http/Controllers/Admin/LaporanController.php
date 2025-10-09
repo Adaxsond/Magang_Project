@@ -84,8 +84,9 @@ class LaporanController extends Controller
         }
 
         // === Pagination & sorting ===
+        // ✅ PERBAIKAN: Menggunakan simplePaginate untuk mengatasi bug tampilan arrow
         $dosens = $query->orderBy('nama_dosen', 'asc')
-            ->paginate(10)
+            ->simplePaginate(10)
             ->withQueryString(); // agar filter tetap aktif saat pindah halaman
 
         // === Helper teks filter tahun ===
@@ -114,9 +115,7 @@ class LaporanController extends Controller
         // Memuat relasi jurnal, pkm, dan luarannya
         $dosen->load('jurnals', 'pkms.luarans');
         
-        // ✅ SOLUSI SINKRONISASI DATA:
-        // Tambahkan baris ini untuk membuat properti 'jurnals_count' dan 'pkms_count'
-        // agar datanya sama (sinkron) dengan di halaman daftar.
+        // Menghitung jumlah relasi agar data sinkron dengan halaman daftar
         $dosen->loadCount(['jurnals', 'pkms']);
 
         // Mengubah satu dosen menjadi collection agar sesuai dengan loop @forelse di view.
@@ -182,8 +181,9 @@ class LaporanController extends Controller
             });
         }
 
+        // ✅ PERBAIKAN: Menggunakan simplePaginate untuk mengatasi bug tampilan arrow
         $dosenInaktif = $query->orderBy('nama_dosen')
-            ->paginate(10)
+            ->simplePaginate(10)
             ->withQueryString();
 
         return view('admin.laporan.inaktif', compact('dosenInaktif', 'search'));
@@ -234,3 +234,4 @@ class LaporanController extends Controller
         }
     }
 }
+
